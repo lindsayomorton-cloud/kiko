@@ -869,7 +869,7 @@ const MISSIONS = [
   ['A safe hiding place!', 'Herons and raccoons like to eat fish. A hollow log under the water is a cave where I can hide. Tap to sink the log.', s => s.items.hideout, 'hideout', 0],
   ['Pond puzzle!', 'Uh oh! Green slime is growing! The slime is algae.\u00a0Algae are tiny green plants. What makes algae grow? My poop meter is high!\u00a0Too much poop feeds the slime. We need you and your helpers!\u00a0Who eats slime? Tap 2 pictures.', s => s.quizGreen, 'quiz', 0],
   ['HELP! The water is turning green!', 'Uh oh! The water is turning green! Algae are back.\u00a0They found leftover plant food. Plant food feeds algae.\u00a0It feeds real plants too! Real plants can eat it first. Let\'s build a bog garden!\u00a0Bog plants clean the water.', (s, f) => f.through.bog && s.items.pickerel && s.items.rush && s.sim.no3 < 20, 'bog', 1],
-  ['Build a waterfall!', 'Let\'s build a waterfall for me! The pump pushes water up to the top of the rocks. Then it falls down and splashes into my pond. The splash mixes in fresh air. Tap the rocks to build it!', s => s.items.falls, 'falls', 1]
+  ['Build a waterfall!', 'Let\'s build a waterfall for me! The pump pushes water up to the top of the rocks. Then it falls down and splashes into my pond. The splash mixes in fresh air. Tap the rocks to build it!', s => s.items.falls, 'falls', 0]
 ];
 const PARTS = {
   pump: [
