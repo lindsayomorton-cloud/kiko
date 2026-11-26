@@ -57,6 +57,10 @@
     <span aria-hidden="true" style="width:60px;height:60px;border-radius:999px;background:url('assets/beaver.webp') center/contain no-repeat #fff;border:3px solid #e2b48e"></span>
     <span style="display:flex;flex-direction:column"><span style="font-family:var(--font-heading);font-size:26px;color:#2f281b">Mixed-Up Words →</span><span style="font-size:18px;font-weight:800;color:#6b5c40">Unscramble letters</span></span>
   </a>
+  <a href="Waterfall.dc.html" style="text-decoration:none;color:inherit;position:absolute;right:clamp(14px,3vw,40px);top:calc(clamp(14px,3vh,32px) + 248px);z-index:5;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(251,243,226,.94);border:3px solid {{ wfBd }};box-shadow:var(--shadow-md);opacity:{{ wfOp }}">
+    <span aria-hidden="true" style="width:60px;height:60px;border-radius:999px;background:url('uploads/05_IMAGES/Batch_01_Individual_PNGs/hand_painted_koi_pond_waterfall.webp') center/118% no-repeat #e6f2ef;border:3px solid #e2b48e"></span>
+    <span style="display:flex;flex-direction:column"><span style="font-family:var(--font-heading);font-size:26px;color:#2f281b">Kiko's Waterfall →</span><span style="font-size:18px;font-weight:800;color:#6b5c40">{{ wfSub }}</span></span>
+  </a>
 
   <sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
     <div onClick="{{ closePick }}" style="position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(70,70,62,.4);backdrop-filter:grayscale(.7);-webkit-backdrop-filter:grayscale(.7)">
@@ -133,7 +137,7 @@ class Component extends DCLogic {
     const nextId = 'p' + (Math.max(1, ...Object.values(P).map(x => +x.id.slice(1) || 1)) + 1);
     const types = TYPES.map(t => ({ name: t.name, sub: t.sub, src: t.src || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', emo: t.emo || '', bd: t.ready ? '#ffd166' : '#e6dcc8', op: t.ready ? 1 : 0.6, soonDisp: t.ready ? 'none' : 'block',
       go: () => { if (!t.ready) { this.toastMsg(t.name + ' is coming next!'); return; } const gd2 = { ...gd, plots: { ...P, [S.pick]: { id: nextId, type: t.id } } }; this.save(gd2); this.open(nextId); } }));
-    return {
+    return { ...(() => { let p = null; try { p = JSON.parse(localStorage.getItem(STORE)); } catch (e) {} const open = !!(p && ((p.done && p.done.pump) || (p.items && p.items.pump))), built = !!(p && p.items && p.items.falls); return { wfSub: built ? 'Watch it splash!' : open ? 'Stack, pump, splash!' : '\ud83d\udd12 After Kiko gets a pump', wfOp: open ? 1 : .75, wfBd: open && !built ? '#ffd166' : '#e2b48e' }; })(),
       plots, links, streamLayer, types,
       subtitle: !firstDone ? "Finish Kiko's pond to dig more." : n < SLOTS.length ? 'Tap empty land to dig a new pond.' : 'Your garden is full of ponds!',
       picking: S.pick !== null, closePick: () => this.setState({ pick: null }), stop: e => e.stopPropagation(),
