@@ -53,7 +53,7 @@
     </div>
 
     <sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}">
-      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a href="{{ pondHref }}" style="display:inline-flex;align-items:center;min-height:68px;padding:0 34px;border-radius:999px;background:#ffd166;color:#4a2e0a;box-shadow:0 6px 0 #e3a92e;font-family:var(--font-heading);font-size:24px;text-decoration:none">Go to my pond →</a></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center"><a href="{{ pondHref }}" style="display:inline-flex;align-items:center;min-height:68px;padding:0 34px;border-radius:999px;background:#ffd166;color:#4a2e0a;box-shadow:0 6px 0 #e3a92e;font-family:var(--font-heading);font-size:24px;text-decoration:none">Go to my pond →</a><button type="button" onClick="{{ tryIt }}" style="min-height:68px;padding:0 30px;border-radius:999px;border:3px solid #9cc5bf;background:#fff;color:#2f5f58;font-family:var(--font-heading);font-size:22px;cursor:pointer">Just try it</button></div>
     </sc-if>
     <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;justify-content:center"><button type="button" onClick="{{ start }}" style="min-height:72px;padding:0 44px;border-radius:999px;background:#ffd166;color:#4a2e0a;border:0;box-shadow:0 6px 0 #e3a92e,0 12px 22px rgba(214,150,40,.28);font-family:var(--font-heading);font-size:clamp(24px,2.6vw,32px);cursor:pointer">Let's build!</button></div>
@@ -112,6 +112,7 @@ const TRAY = [1, 0, 2];                                   /* shown out of order 
 const HOSE = [[930, 735], [868, 690], [560, 700], [470, 590], [528, 470]];   /* pump -> pond edge -> along the bank -> up the hill -> top */
 const SPILL = [492, 428, 230, 62];
 const rnd = n => { const x = Math.sin(n * 91.7) * 43758.5; return x - Math.floor(x); };
+const PLAY = (() => { try { return new URLSearchParams(location.search).has('play'); } catch (e) { return false; } })();
 const readPond = () => { try { return JSON.parse(localStorage.getItem(POND_KEY)); } catch (e) { return null; } };
 
 class Component extends DCLogic {
@@ -125,7 +126,8 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     const pond = readPond(), unlocked = !!(pond && ((pond.done && pond.done.pump) || (pond.items && pond.items.pump))), built = !!(pond && pond.items && pond.items.falls);
-    this.state = { phase: !unlocked ? 'locked' : built ? 'done' : 'intro', liner: built, rocks: built ? 3 : 0, hose: built ? 4 : 0, spill: built ? 'flat' : null, flowing: built, wob: null, wrong: -1, tryRound: false, toast: '' };
+    this.unlocked = unlocked;
+    this.state = { phase: !unlocked && !PLAY ? 'locked' : built ? 'done' : 'intro', liner: built, rocks: built ? 3 : 0, hose: built ? 4 : 0, spill: built ? 'flat' : null, flowing: built, wob: null, wrong: -1, tryRound: false, toast: '' };
   }
   speak(t) {
     const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) { this.toastMsg('Sound is not working on this device.'); return; }
@@ -164,7 +166,7 @@ class Component extends DCLogic {
     this.setState({ flowing: true, phase: 'done', cele: Date.now(), line: null });
     clearTimeout(this.ct); this.ct = setTimeout(() => this.setState({ cele: 0 }), 3600);
     try {
-      const g = readPond(); if (g && g.items) { g.items.falls = 1; g.done = Array.isArray(g.done) ? g.done : { ...(g.done || {}), falls: 1 }; g.log = (g.log || []).concat([{ d: 'Day ' + ((g.sim && g.sim.day) || 0), t: 'Kiko has a waterfall! The splash mixes air into the water.' }]).slice(-6); localStorage.setItem(POND_KEY, JSON.stringify(g)); }
+      const g = readPond(); if (this.unlocked && g && g.items) { g.items.falls = 1; g.done = Array.isArray(g.done) ? g.done : { ...(g.done || {}), falls: 1 }; g.log = (g.log || []).concat([{ d: 'Day ' + ((g.sim && g.sim.day) || 0), t: 'Kiko has a waterfall! The splash mixes air into the water.' }]).slice(-6); localStorage.setItem(POND_KEY, JSON.stringify(g)); }
       const all = JSON.parse(localStorage.getItem(KEY) || '{}'); all[PID] = 1; localStorage.setItem(KEY, JSON.stringify(all));
     } catch (e) {}
   }
@@ -256,6 +258,7 @@ class Component extends DCLogic {
       sceneNode: this.scene(), panelMode: this.wide() ? 'side' : 'top', sayLines, hear: () => this.speak(say), hint, showHint: !!hint,
       isLocked: ph === 'locked', isIntro: ph === 'intro', isRocks: ph === 'rocks', isSpill: ph === 'spill', isReady: ph === 'ready', isDone: ph === 'done',
       start: () => this.setState({ phase: 'liner', line: null }),
+      tryIt: () => this.setState({ phase: 'intro', line: null }),
       tray: TRAY.filter(k => k >= S.rocks).map(k => ({ label: SIZES[k][0], w: SIZES[k][1], h: SIZES[k][2], bd: S.wrong === k ? '#c8372d' : '#ecdcbc', anim: S.wrong === k ? 'wfNo .4s' : 'none', go: () => this.pickRock(k) })),
       spills: [{ label: 'Round rock', src: ROUND, go: () => this.pickSpill('round') }, { label: 'Flat stone', src: FLAT, go: () => this.pickSpill('flat') }],
       turnOn: () => this.turnOn(),
