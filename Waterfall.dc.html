@@ -47,11 +47,14 @@
     <div style="display:flex;align-items:flex-start;gap:14px">
       <span aria-hidden="true" style="flex:none;width:clamp(52px,6vw,70px);height:clamp(52px,6vw,70px);border-radius:999px;background:#e6f2ef url('uploads/05_IMAGES/Batch_01_Individual_PNGs/watercolor_kohaku_koi_fish.webp') center/86% no-repeat;border:3px solid #9cc5bf"></span>
       <div role="status" aria-live="polite" style="flex:1;min-width:0">
-        <sc-for list="{{ sayLines }}" as="l" hint-placeholder-count="1"><span style="display:block;font-family:var(--font-heading);font-weight:400;font-size:clamp(22px,min(2.6vw,4.2vh),36px);line-height:1.25;color:#111;text-wrap:pretty"><sc-for list="{{ l.words }}" as="w" hint-placeholder-count="5"><span onClick="{{ w.go }}" style="display:inline;padding:0 .1em;border-radius:8px;cursor:pointer;background:{{ w.bg }};box-shadow:{{ w.sh }};transition:background 150ms ease,box-shadow 150ms ease">{{ w.t }}</span> </sc-for></span></sc-for>
+        <sc-for list="{{ sayLines }}" as="l" hint-placeholder-count="1"><span style="display:block;font-family:var(--font-heading);font-weight:400;font-size:clamp(34px,min(4vw,6.4vh),58px);line-height:1.2;color:#111;text-wrap:balance"><sc-for list="{{ l.words }}" as="w" hint-placeholder-count="5"><span onClick="{{ w.go }}" style="display:inline;padding:0 .1em;border-radius:8px;cursor:pointer;background:{{ w.bg }};box-shadow:{{ w.sh }};transition:background 150ms ease,box-shadow 150ms ease">{{ w.t }}</span> </sc-for></span></sc-for>
       </div>
       <button type="button" onClick="{{ hear }}" aria-label="Read it to me" style="flex:none;width:56px;height:56px;border-radius:999px;border:3px solid #ecdcbc;background:#fffaf1;font-size:26px;cursor:pointer">🔊</button>
     </div>
 
+    <sc-if value="{{ hasNext }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;justify-content:center"><button type="button" onClick="{{ next }}" style="min-height:72px;padding:0 44px;border-radius:999px;background:#fffaf1;color:#2f281b;border:3px solid #ecdcbc;box-shadow:0 5px 0 #e4d0a6;font-family:var(--font-heading);font-size:clamp(26px,2.8vw,34px);cursor:pointer">Next →</button></div>
+    </sc-if>
     <sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center"><a href="{{ pondHref }}" style="display:inline-flex;align-items:center;min-height:68px;padding:0 34px;border-radius:999px;background:#ffd166;color:#4a2e0a;box-shadow:0 6px 0 #e3a92e;font-family:var(--font-heading);font-size:24px;text-decoration:none">Go to my pond →</a><button type="button" onClick="{{ tryIt }}" style="min-height:68px;padding:0 30px;border-radius:999px;border:3px solid #9cc5bf;background:#fff;color:#2f5f58;font-family:var(--font-heading);font-size:22px;cursor:pointer">Just try it</button></div>
     </sc-if>
@@ -64,7 +67,7 @@
     <sc-if value="{{ isRocks }}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;gap:clamp(10px,2vw,22px);justify-content:center;align-items:flex-end;flex-wrap:wrap">
         <sc-for list="{{ tray }}" as="r" hint-placeholder-count="3">
-          <button type="button" onClick="{{ r.go }}" aria-label="{{ r.label }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;border-radius:24px;background:#fff;border:4px solid {{ r.bd }};box-shadow:0 5px 0 #e4d0a6;cursor:pointer;animation:{{ r.anim }}"><span aria-hidden="true" style="display:block;width:{{ r.w }};height:{{ r.h }};background:url('uploads/bridge_pebble_05.webp') center/100% 100% no-repeat"></span><span style="font-size:18px;font-weight:800;color:#5d4a2c">{{ r.label }}</span></button>
+          <button type="button" onClick="{{ r.go }}" aria-label="{{ r.label }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;border-radius:24px;background:#fff;border:4px solid {{ r.bd }};box-shadow:0 5px 0 #e4d0a6;cursor:pointer;animation:{{ r.anim }}"><span aria-hidden="true" style="display:block;width:{{ r.w }};height:{{ r.h }};background:url('uploads/bridge_pebble_05.webp') center/100% 100% no-repeat"></span><span style="font-family:var(--font-heading);font-size:clamp(22px,2.2vw,28px);color:#2f281b">{{ r.label }}</span></button>
         </sc-for>
       </div>
     </sc-if>
@@ -237,26 +240,33 @@ class Component extends DCLogic {
   }
   renderVals() {
     const S = this.state, ph = S.phase;
+    /* One short idea per screen. Kids tap Next to hear the next bit; the build buttons appear on the last one. */
     const LINES = {
-      locked: 'Kiko needs a pump first! Help Kiko get a pump in the pond game. Then come back to build a waterfall.',
-      intro: 'My pond is full of water, and my pump is working! Can you build me a waterfall?',
-      liner: 'First, a big rubber sheet called a liner. It stops the water from soaking into the dirt. Tap the sheet to lay it down!',
-      rocks: S.rocks === 0 ? 'Now we need rock steps. Tap a rock to put it on the liner.' : 'Yes! Now put a smaller rock on top.',
-      wobble: 'Wobble! That rock is too little for the bottom. Big rocks go on the bottom!',
-      hose: 'My pump is in the pond. Water only runs downhill. The pump can push it up! Tap the dots to run the hose up the hill.',
-      hoseUp: 'Up, up, up the hill! Tap the next dot.',
-      hoseOrder: 'Start at the pump. Tap the glowing dot next.',
-      spill: 'Last, a stone at the very top. The water spills off its edge. Which stone should we use?',
-      round: 'The round rock makes the water dribble off the sides. Let’s try the flat one!',
-      flat: 'A flat stone with an edge makes a sheet of water. Perfect! Ready?',
-      done: 'Splash! The splash mixes air into my water. Now I can breathe easier! Thank you for my waterfall!'
+      locked: ['I need a pump first!', 'Help me get one in my pond.'],
+      intro: ['My pond is full!', 'Can you build me a waterfall?'],
+      liner: ['First, a liner.', 'It keeps water from soaking away.', 'Tap the sheet!'],
+      rocks0: ['Now, rock steps!', 'Tap the biggest rock.'],
+      rocks1: ['Yes! Now a smaller rock.'],
+      rocks2: ['Yes! Now the littlest rock.'],
+      wobble: ['Wobble!', 'Big rocks go on the bottom.'],
+      hose: ['Water only runs downhill.', 'My pump pushes it up!', 'Tap the dots.'],
+      hoseUp: ['Up the hill!'],
+      hoseOrder: ['Tap the glowing dot.'],
+      spill: ['One stone on top.', 'Water spills off it.', 'Which one?'],
+      round: ['Drip, drip.', 'Try the flat one!'],
+      flat: ['A flat stone makes a sheet of water!', 'Ready?'],
+      done: ['Splash!', 'The splash mixes in air.', 'Now I can breathe!', 'Thank you!']
     };
-    const say = LINES[S.line || ph] || LINES[ph] || '';
-    const sayLines = (() => { const ls = (say.match(/[^.!?]+[.!?]+/g) || [say]).map(t => t.trim()), all = this.rwW('say|' + say, ls.join(' ')); let p = 0; return ls.map(t => { const n = t.split(' ').length, words = all.slice(p, p + n); p += n; return { t, words }; }); })();
-    const hint = ph === 'liner' ? 'Tap the glowing sheet ⬇' : ph === 'hose' ? 'Tap dot ' + (S.hose + 1) + ' ⬇' : '';
+    const key = S.line === 'yes' || (!S.line && ph === 'rocks') ? 'rocks' + S.rocks : (S.line || ph);
+    const list = LINES[key] || LINES[ph] || [''];
+    const li = S.lkey === key ? Math.min(S.li || 0, list.length - 1) : 0, last = li === list.length - 1;
+    const say = list[li];
+    const sayLines = [{ t: say, words: this.rwW('say|' + key + '|' + li, say) }];
+    const hint = !last ? '' : ph === 'liner' ? 'Tap the sheet ⬇' : ph === 'hose' ? 'Tap dot ' + (S.hose + 1) + ' ⬇' : '';
+    const step = { more: !last, next: () => { this.setState({ lkey: key, li: li + 1 }); this.speak(list[li + 1]); } };
     return {
-      sceneNode: this.scene(), panelMode: this.wide() ? 'side' : 'top', sayLines, hear: () => this.speak(say), hint, showHint: !!hint,
-      isLocked: ph === 'locked', isIntro: ph === 'intro', isRocks: ph === 'rocks', isSpill: ph === 'spill', isReady: ph === 'ready', isDone: ph === 'done',
+      sceneNode: this.scene(), panelMode: this.wide() ? 'side' : 'top', sayLines, hasNext: step.more, next: step.next, hear: () => this.speak(say), hint, showHint: !!hint,
+      isLocked: last && ph === 'locked', isIntro: last && ph === 'intro', isRocks: last && ph === 'rocks', isSpill: last && ph === 'spill', isReady: last && ph === 'ready', isDone: last && ph === 'done',
       start: () => this.setState({ phase: 'liner', line: null }),
       tryIt: () => this.setState({ phase: 'intro', line: null }),
       tray: TRAY.filter(k => k >= S.rocks).map(k => ({ label: SIZES[k][0], w: SIZES[k][1], h: SIZES[k][2], bd: S.wrong === k ? '#c8372d' : '#ecdcbc', anim: S.wrong === k ? 'wfNo .4s' : 'none', go: () => this.pickRock(k) })),
